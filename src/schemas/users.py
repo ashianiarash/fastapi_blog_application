@@ -1,4 +1,5 @@
-from pydantic import BaseModel , EmailStr , Field , BeforeValidator , model_validator
+from pydantic import BaseModel , EmailStr , Field , BeforeValidator , model_validator 
+from datetime import datetime
 from typing import Annotated , Optional
 def password_is_strong(password : str):
     striped = password.replace(" " ,"")
@@ -34,5 +35,13 @@ class UserResponse(BaseModel):
     id : int 
     username : str  = Field(... ,min_length=3 , max_length=20 , description='username of the user')
     name : str = Field(...,max_length=50, description = 'name of the user')
-    message : Optional[str] | None
+    image_file : str 
+
+class UserPrivateRespoonse(UserResponse):
+    email : EmailStr
+    created_at : datetime 
+
+
+     
+
 
