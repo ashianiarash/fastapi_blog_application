@@ -20,7 +20,6 @@ def password_is_strong(password : str):
 class UserBase(BaseModel):
     email : EmailStr 
     username : str  = Field(... ,min_length=3 , max_length=20 , description='username of the user')
-    name : str = Field(...,max_length=50, description = 'name of the user')
 
 class UserCreateRequest(UserBase):
     password : Annotated[BeforeValidator , password_is_strong]
