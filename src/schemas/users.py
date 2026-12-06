@@ -22,7 +22,7 @@ class UserBase(BaseModel):
     username : str  = Field(... ,min_length=3 , max_length=20 , description='username of the user')
     name : str = Field(...,max_length=50, description = 'name of the user')
 
-class UserCreate(UserBase):
+class UserCreateRequest(UserBase):
     password : Annotated[BeforeValidator , password_is_strong]
     confirm_password : str 
     @model_validator(mode='after')
@@ -42,6 +42,8 @@ class UserPrivateRespoonse(UserResponse):
     created_at : datetime 
 
 
+class UserCreateResponse(UserResponse):
+    message : str
      
 
 
