@@ -1,7 +1,8 @@
 from sqlalchemy.orm import mapped_column , Mapped , relationship
 from database.databse import Base
-from sqlalchemy import String 
+from sqlalchemy import String , DateTime , func
 from .posts import Post
+from datetime import datetime
 class User(Base):
     __tablename__ ='users'
     id : Mapped[int] = mapped_column(primary_key=True , index=True ,autoincrement=True )
@@ -10,6 +11,8 @@ class User(Base):
     hashed_password : Mapped[str] = mapped_column(String ,nullable=False)
     image_file = Mapped[str | None] = mapped_column(String , nullable=True , default=None)
     posts = Mapped[list[Post]] = relationship(back_populates='author')
+    created_at = Mapped[datetime] = mapped_column(DateTime(timezone=True) , server_default=func.now())
+    updated_at = Mapped[datetime] = mapped_column(DateTime(timezone=True) , server_onupdate=func.now())
     
     @property 
     def image_path(self):
