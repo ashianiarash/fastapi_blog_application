@@ -1,4 +1,4 @@
-from pydantic import BaseModel , EmailStr , Field , BeforeValidator , model_validator 
+from pydantic import BaseModel , EmailStr , Field , BeforeValidator , model_validator  , ConfigDict
 from datetime import datetime
 from typing import Annotated , Optional
 def password_is_strong(password : str):
@@ -15,14 +15,15 @@ def password_is_strong(password : str):
     return password
 
 
-
+PasswordStr = Annotated[str , BeforeValidator(password_is_strong)]
 
 class UserBase(BaseModel):
+    model_config = ConfigDict(extra='forbid')
     email : EmailStr 
     username : str  = Field(... ,min_length=3 , max_length=20 , description='username of the user')
 
 class UserCreateRequest(UserBase):
-    password : Annotated[BeforeValidator , password_is_strong]
+    password : PasswordStr = Field(serialization_alias='hashed_password')
     confirm_password : str 
     @model_validator(mode='after')
     def check_passwords(self):
@@ -31,10 +32,11 @@ class UserCreateRequest(UserBase):
         return self
 
 class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     id : int 
     username : str  = Field(... ,min_length=3 , max_length=20 , description='username of the user')
-    name : str = Field(...,max_length=50, description = 'name of the user')
-    image_file : str 
+    image_file : str | None
+    image_path : str 
 
 class UserPrivateRespoonse(UserResponse):
     email : EmailStr
