@@ -28,13 +28,13 @@ class UserRepository():
         return (user is not None , user ) 
     
 
-    async def update_user(self , updated_user: dict)-> User | None:
-        user_id =updated_user['id']
+    async def update_user(self , to_update: dict , user_id : int)-> User | None:
         result =  await self.db.execute(select(User).where(User.id == user_id))
         user = result.scalar_one_or_none()
-        if user is None:
+        if user is None: 
             return None
-        user.username = updated_user['username']
+        for field , value in to_update.items():
+            setattr(user , field , value)
         await self.db.commit()        
         await self.db.refresh(user)
         return user
@@ -48,4 +48,23 @@ class UserRepository():
         result = await self.db.execute(select(User).order_by(User.id))
         users = result.scalars().all()    
         return users 
+
+    async def delete_user(self , user_id : int):
+        user = await self.get_user_by_id(user_id)
+        try:
+            await self.db.delete(user)
+            await self.db.commit()
+            return user
+
+        except Exception as e:
+            await self.db.rollback()
+            raise RuntimeError(
+            "Something went wrong while deleting user from database"
+             ) from e
+        
+    async def get_user_by_username(self , username : str) -> None | User :
+        result = await self.db.execute(select(User).where(User.username  == username))
+        user =result.scalar_one_or_none()
+        return user 
+
 
