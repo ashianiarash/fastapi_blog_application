@@ -14,13 +14,30 @@ def password_is_strong(password : str):
 
     return password
 
+def check_username(username : str):
+    striped = username.replace(" " , "")
+    if username != striped :
+        raise ValueError('your username can not hava space')
+
+    if username.isdigit():
+        raise ValueError('your username can not be only numbers')
+
+    if len(username) < 4 :
+        raise ValueError('your username is too short')
+    
+    return username
+    
+    
+
 
 PasswordStr = Annotated[str , BeforeValidator(password_is_strong)]
+
+UsernameStr = Annotated[str , BeforeValidator(check_username)]
 
 class UserBase(BaseModel):
     model_config = ConfigDict(extra='forbid')
     email : EmailStr 
-    username : str  = Field(... ,min_length=3 , max_length=20 , description='username of the user')
+    username : UsernameStr = Field(... ,min_length=3 , max_length=20 , description='username of the user')
 
 class UserCreateRequest(UserBase):
     password : PasswordStr = Field(serialization_alias='hashed_password')
@@ -47,4 +64,17 @@ class UserCreateResponse(UserResponse):
     message : str
      
 
+class UserUpdateRequest(BaseModel):
+    username: UsernameStr | None = None
+    image_file : str | None = None
 
+
+class UserUpdateResponse(UserResponse):
+    message : str 
+
+class UserDeleteRequest(BaseModel):
+    username : str 
+
+class UserDeleteResoponse(BaseModel):
+    message : str
+    
