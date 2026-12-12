@@ -27,7 +27,7 @@ async  def get_db():
         yield session
         await session.commit()
     except Exception:
-       session.rollback()
+       await session.rollback()
        raise
     finally:
-       session.close()
+       await session.close()
