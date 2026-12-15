@@ -4,14 +4,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from database.databse import get_db
 from repository.post_repo import PostRepository
 from services.post_service import PostService
-
+from dependencies.dependency import  get_post_service
 
 router =APIRouter(prefix='/api')
 
-def get_post_service(db : AsyncSession = Depends(get_db)):
-    repo = PostRepository(db=db)
-    service = PostService(repo=repo)
-    return  service
 
 
 
