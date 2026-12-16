@@ -1,6 +1,6 @@
 
 from repository.post_repo import PostRepository 
-from schemas.posts import PostCreate , PostResponse 
+from schemas.posts import PostCreate , PostResponse , PostDeleteResponse , PostUpdateRequest , PostUpdateResponse
 from fastapi import HTTPException , status
 class PostService():
     def __init__(self , repo :PostRepository ):
@@ -15,7 +15,7 @@ class PostService():
         else :
             return PostResponse.model_validate(post_res)
 
-    async def get_all_posts(self):
+    async def get_all_posts(self) -> list[PostResponse]:
         posts = await self.repo.get_all_posts()
         return[PostResponse.model_validate(post) for post in posts]
 
@@ -25,9 +25,32 @@ class PostService():
             raise HTTPException(status_code= status.HTTP_404_NOT_FOUND , detail='post not found ')
 
         return PostResponse.model_validate(post)
+
+    async def delete_post(self , post_id : int ):
+        post =await self.repo.get_post_by_id(post_id)
+        if post is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail=f"post with id :{post_id} not found")
+        post = await self.repo.delete_post(post_id=post_id)
+        return PostDeleteResponse(id=post.id , title=post.title[:16] , created_at=post.created_at)
+
+    async def update_post(self , post_id : int , user_req : PostUpdateRequest):
+        post = await self.repo.get_post_by_id(post_id)
+        if post is None :
+            raise HTTPException(status_code= status.HTTP_404_NOT_FOUND , detail=f'post with id : {post_id} not found')
+        to_update =user_req.model_dump()
+        updated_post = await self.repo.update_post(post_id=post_id , to_update=to_update)
+    
+        if updated_post is None :
+            raise HTTPException(status_code= status.HTTP_404_NOT_FOUND , detail=f'post with id : {post_id} not found')
+        return PostUpdateResponse(id=post.id ,title=post.title , content=post.content , author=post.author , updated_at= post.updated_at)
         
 
 
+        
+        
+        
+        
+        
 
 
 

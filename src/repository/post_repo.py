@@ -41,3 +41,28 @@ class PostRepository():
         post = result.scalar_one_or_none()
         return post
 
+    async def delete_post(self , post_id: int):
+        post = await self.get_post_by_id(post_id=post_id)
+        try :
+            await self.db.delete(post)
+            await self.db.commit()
+            return post 
+        except Exception as e :
+            await self.db.rollback()
+            raise RuntimeError("something went wrong during deleting the post") from e 
+        
+
+    async def update_post(self , post_id : int , to_update : dict ):
+        post = await self.get_post_by_id(post_id)
+        if post is None : 
+            return None 
+        for field , value in to_update.items():
+            if  value is not None :
+                setattr(post , field , value)
+        await self.db.commit()
+        await self.db.refresh(post)
+        return post
+
+        
+        
+        
