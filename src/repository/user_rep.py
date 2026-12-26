@@ -6,12 +6,12 @@ class UserRepository():
     def __init__(self , db : AsyncSession):
         self.db =db 
 
-    async def check_user_exists(self , user: dict ) -> bool:
+    async def check_user_exists(self , user: dict ) -> User |None:
         existing_user = await self.db.execute(select(User).where(  or_(
                 User.username == user['username'],
                 User.email == user['email']
             )))
-        return existing_user.scalar_one_or_none() is not None 
+        return existing_user.scalar_one_or_none()
 
 
 

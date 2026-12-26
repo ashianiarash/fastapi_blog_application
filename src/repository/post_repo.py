@@ -5,8 +5,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from models.posts import Post
 from models.users import User
-from fastapi import Depends
-from database.databse import get_db
 from sqlalchemy.orm import selectinload
 class PostRepository():
     def __init__(self ,db :AsyncSession):
